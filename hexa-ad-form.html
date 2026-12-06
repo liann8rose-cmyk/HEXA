@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>HEXA — Ad form</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;background:#01040b;color:#fff;font-family:Barlow,sans-serif;font-size:16px;line-height:1.5;padding:16px;}
+  main{max-width:520px;margin:0 auto;}
+  h1{font-family:'Bebas Neue',sans-serif;letter-spacing:.25em;color:#00ffee;font-size:30px;text-align:center;margin:8px 0 16px;}
+  .box{border:1px solid rgba(255,204,0,.35);border-radius:6px;padding:14px;margin-bottom:12px;}
+  .h{font-family:'Share Tech Mono',monospace;color:#ffcc00;letter-spacing:.18em;margin-bottom:10px;}
+  label{display:block;margin-bottom:10px;}
+  input,select,textarea{width:100%;padding:10px;margin-top:4px;background:#05080f;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:4px;font:inherit;color-scheme:dark;}
+  input[type=checkbox]{width:22px;height:22px;margin:0;flex:none;}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+  button{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:.12em;padding:10px 14px;border-radius:4px;border:1px solid rgba(255,255,255,.35);background:none;color:#fff;cursor:pointer;}
+  .row button{flex:1 1 130px;}
+  button.on{border-color:#00ff88;color:#00ff88;background:rgba(0,255,136,.12);}
+  button:disabled{opacity:.4;cursor:default;}
+  .hint{font-size:14px;color:rgba(255,255,255,.65);margin:-4px 0 10px;}
+  .times{display:flex;gap:8px;}
+  #ch-list{max-height:260px;overflow-y:auto;border:1px solid rgba(255,255,255,.15);border-radius:4px;margin-top:8px;}
+  #ch-list label,.check{display:flex;gap:10px;align-items:center;margin:0;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.07);}
+  .check.off{opacity:.4;}
+  .bad{border:1px solid #ff4466;border-radius:6px;padding:12px;margin-bottom:12px;color:#ff8097;}
+  .good{color:#00ff88;font-size:18px;margin-bottom:12px;}
+  .bad button{font-size:16px;margin:6px 6px 0 0;border-color:#00ff88;color:#00ff88;}
+  #send{width:100%;font-size:22px;padding:14px;border-color:#00ff88;color:#00ff88;}
+  #err{color:#ff6680;text-align:center;margin:10px 0;font-weight:600;}
+  #msg{text-align:center;font-size:18px;padding:40px 8px;white-space:pre-line;}
+  a{color:#00ffee;}
+  .hide{display:none !important;}
+</style>
+</head>
+<body>
+<main>
+  <h1>⬡ HEXA — AD FORM</h1>
+  <div id="msg">Loading…</div>
+  <form id="form" class="hide" novalidate>
+    <div class="hint" id="until"></div>
+    <div class="box">
+      <div class="h">1 · WHAT</div>
+      <label>Type<select id="kind"><option value="text">Text only</option><option value="image">Picture (JPG)</option><option value="animation">Animation (max 5 seconds)</option></select></label>
+      <label>Title (optional, max 80)<input id="title" maxlength="80"></label>
+      <label>Text (max 400)<textarea id="body" maxlength="400" rows="3"></textarea></label>
+      <div id="file-wrap" class="hide"><label>File<input id="file" type="file"></label><div class="hint" id="file-hint"></div></div>
+      <label>Link when tapped (optional, must start with https://)<input id="link" type="url" maxlength="500" placeholder="https://"></label>
+    </div>
+    <div class="box">
+      <div class="h">2 · WHERE</div>
+      <div class="row">
+        <button type="button" id="opt-all">ALL COUNTRIES</button>
+        <button type="button" id="opt-pick">CHOOSE COUNTRIES</button>
+      </div>
+      <div id="ch-wrap" class="hide">
+        <input id="ch-q" placeholder="Search a country">
+        <div id="ch-list"></div>
+        <button type="button" id="ch-ok" style="width:100%;margin-top:8px;border-color:#00ff88;color:#00ff88;">OK</button>
+      </div>
+      <div class="hint" id="ch-sum" style="margin:6px 0 0;"></div>
+    </div>
+    <div class="box">
+      <div class="h">3 · WHEN</div>
+      <div>How long</div>
+      <div class="row" id="len"></div>
+      <label id="n-wrap" class="hide"><span id="n-label"></span><select id="n"></select></label>
+      <label>Start date<input id="start" type="date"></label>
+      <div class="hint" id="start-hint"></div>
+      <div id="one-day" class="hide">
+        <label>Times a day<select id="per"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+        <div id="times"></div>
+        <div class="hint">Each showing lasts 1 minute. Times are Estonian time.</div>
+      </div>
+      <div id="long" class="hide">
+        <div>Which days</div>
+        <div class="hint" id="days-hint"></div>
+        <div id="days"></div>
+        <div id="win-wrap" class="hide">
+          <div style="margin-top:10px;">Which part of the day</div>
+          <div class="row" id="win"></div>
+          <div class="hint">You get one time in that part of the day, the same time on all your days. Each showing lasts 1 minute. Times are Estonian time.</div>
+        </div>
+      </div>
+    </div>
+    <div id="avail"></div>
+    <button type="submit" id="send">SEND</button>
+    <div id="err" role="alert"></div>
+    <div class="hint" style="text-align:center;margin-top:10px;">Sending the form does not mean the ad is accepted.<br><a href="https://liann8rose-cmyk.github.io/HEXA/privacy.html" target="_blank" rel="noopener">Privacy Policy</a></div>
+  </form>
+</main>
+<script>
+var API='https://nfxyxnmatuzmqctttqnk.supabase.co/functions/v1/ad-request';
+var COUNTRIES=[["🇦🇫", "Afghanistan"], ["🇦🇱", "Albania"], ["🇩🇿", "Algeria"], ["🇦🇩", "Andorra"], ["🇦🇴", "Angola"], ["🇦🇬", "Barbuda"], ["🇦🇷", "Argentina"], ["🇦🇲", "Armenia"], ["🇦🇺", "Australia"], ["🇦🇹", "Austria"], ["🇦🇿", "Azerbaijan"], ["🇧🇸", "Bahamas"], ["🇧🇭", "Bahrain"], ["🇧🇩", "Bangladesh"], ["🇧🇧", "Barbados"], ["🇧🇾", "Belarus"], ["🇧🇪", "Belgium"], ["🇧🇿", "Belize"], ["🇧🇯", "Benin"], ["🇧🇹", "Bhutan"], ["🇧🇴", "Bolivia"], ["🇧🇦", "Herzegovina"], ["🇧🇼", "Botswana"], ["🇧🇷", "Brazil"], ["🇧🇳", "Brunei"], ["🇧🇬", "Bulgaria"], ["🇧🇫", "Faso"], ["🇧🇮", "Burundi"], ["🇨🇻", "Verde"], ["🇰🇭", "Cambodia"], ["🇨🇲", "Cameroon"], ["🇨🇦", "Canada"], ["🇨🇫", "Republic"], ["🇹🇩", "Chad"], ["🇨🇱", "Chile"], ["🇨🇳", "China"], ["🇨🇴", "Colombia"], ["🇰🇲", "Comoros"], ["🇨🇬", "Congo"], ["🇨🇩", "DR"], ["🇨🇷", "Rica"], ["🇭🇷", "Croatia"], ["🇨🇺", "Cuba"], ["🇨🇾", "Cyprus"], ["🇨🇿", "Republic"], ["🇩🇰", "Denmark"], ["🇩🇯", "Djibouti"], ["🇩🇲", "Dominica"], ["🇩🇴", "Republic"], ["🇪🇨", "Ecuador"], ["🇪🇬", "Egypt"], ["🇸🇻", "Salvador"], ["🇬🇶", "Guinea"], ["🇪🇷", "Eritrea"], ["🇪🇪", "Estonia"], ["🇸🇿", "Eswatini"], ["🇪🇹", "Ethiopia"], ["🇫🇯", "Fiji"], ["🇫🇮", "Finland"], ["🇫🇷", "France"], ["🇬🇦", "Gabon"], ["🇬🇲", "Gambia"], ["🇬🇪", "Georgia"], ["🇩🇪", "Germany"], ["🇬🇭", "Ghana"], ["🇬🇷", "Greece"], ["🇬🇩", "Grenada"], ["🇬🇹", "Guatemala"], ["🇬🇳", "Guinea"], ["🇬🇼", "Guinea-Bissau"], ["🇬🇾", "Guyana"], ["🇭🇹", "Haiti"], ["🇭🇳", "Honduras"], ["🇭🇺", "Hungary"], ["🇮🇸", "Iceland"], ["🇮🇳", "India"], ["🇮🇩", "Indonesia"], ["🇮🇷", "Iran"], ["🇮🇶", "Iraq"], ["🇮🇪", "Ireland"], ["🇮🇱", "Israel"], ["🇮🇹", "Italy"], ["🇯🇲", "Jamaica"], ["🇯🇵", "Japan"], ["🇯🇴", "Jordan"], ["🇰🇿", "Kazakhstan"], ["🇰🇪", "Kenya"], ["🇰🇮", "Kiribati"], ["🇽🇰", "Kosovo"], ["🇰🇼", "Kuwait"], ["🇰🇬", "Kyrgyzstan"], ["🇱🇦", "Laos"], ["🇱🇻", "Latvia"], ["🇱🇧", "Lebanon"], ["🇱🇸", "Lesotho"], ["🇱🇷", "Liberia"], ["🇱🇾", "Libya"], ["🇱🇮", "Liechtenstein"], ["🇱🇹", "Lithuania"], ["🇱🇺", "Luxembourg"], ["🇲🇬", "Madagascar"], ["🇲🇼", "Malawi"], ["🇲🇾", "Malaysia"], ["🇲🇻", "Maldives"], ["🇲🇱", "Mali"], ["🇲🇹", "Malta"], ["🇲🇭", "Islands"], ["🇲🇷", "Mauritania"], ["🇲🇺", "Mauritius"], ["🇲🇽", "Mexico"], ["🇫🇲", "Micronesia"], ["🇲🇩", "Moldova"], ["🇲🇨", "Monaco"], ["🇲🇳", "Mongolia"], ["🇲🇪", "Montenegro"], ["🇲🇦", "Morocco"], ["🇲🇿", "Mozambique"], ["🇲🇲", "Myanmar"], ["🇳🇦", "Namibia"], ["🇳🇷", "Nauru"], ["🇳🇵", "Nepal"], ["🇳🇱", "Netherlands"], ["🇳🇿", "Zealand"], ["🇳🇮", "Nicaragua"], ["🇳🇪", "Niger"], ["🇳🇬", "Nigeria"], ["🇰🇵", "Korea"], ["🇲🇰", "Macedonia"], ["🇳🇴", "Norway"], ["🇴🇲", "Oman"], ["🇵🇰", "Pakistan"], ["🇵🇼", "Palau"], ["🇵🇸", "Palestine"], ["🇵🇦", "Panama"], ["🇵🇬", "Guinea"], ["🇵🇾", "Paraguay"], ["🇵🇪", "Peru"], ["🇵🇭", "Philippines"], ["🇵🇱", "Poland"], ["🇵🇹", "Portugal"], ["🇶🇦", "Qatar"], ["🇷🇴", "Romania"], ["🇷🇺", "Russia"], ["🇷🇼", "Rwanda"], ["🇰🇳", "Nevis"], ["🇱🇨", "Lucia"], ["🇻🇨", "Vincent"], ["🇼🇸", "Samoa"], ["🇸🇲", "Marino"], ["🇸🇹", "Príncipe"], ["🇸🇦", "Arabia"], ["🇸🇳", "Senegal"], ["🇷🇸", "Serbia"], ["🇸🇨", "Seychelles"], ["🇸🇱", "Leone"], ["🇸🇬", "Singapore"], ["🇸🇰", "Slovakia"], ["🇸🇮", "Slovenia"], ["🇸🇧", "Islands"], ["🇸🇴", "Somalia"], ["🇿🇦", "Africa"], ["🇸🇸", "Sudan"], ["🇪🇸", "Spain"], ["🇱🇰", "Lanka"], ["🇸🇩", "Sudan"], ["🇸🇷", "Suriname"], ["🇸🇪", "Sweden"], ["🇨🇭", "Switzerland"], ["🇸🇾", "Syria"], ["🇹🇼", "Taiwan"], ["🇹🇯", "Tajikistan"], ["🇹🇿", "Tanzania"], ["🇹🇭", "Thailand"], ["🇹🇱", "Timor-Leste"], ["🇹🇬", "Togo"], ["🇹🇴", "Tonga"], ["🇹🇹", "Tobago"], ["🇹🇳", "Tunisia"], ["🇹🇷", "Turkey"], ["🇹🇲", "Turkmenistan"], ["🇹🇻", "Tuvalu"], ["🇺🇬", "Uganda"], ["🇺🇦", "Ukraine"], ["🇦🇪", "UAE"], ["🇬🇧", "Kingdom"], ["🇺🇸", "USA"], ["🇺🇾", "Uruguay"], ["🇺🇿", "Uzbekistan"], ["🇻🇺", "Vanuatu"], ["🇻🇪", "Venezuela"], ["🇻🇳", "Vietnam"], ["🇾🇪", "Yemen"], ["🇿🇲", "Zambia"], ["🇿🇼", "Zimbabwe"]];
+var token=(location.hash.match(/t=([0-9a-f]{64})/)||[])[1]||'';
+var DAYS=['','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+var WINS=[['morning','MORNING','06:00 – 12:00'],['afternoon','AFTERNOON','12:00 – 24:00'],['late','LATE EVENING','00:00 – 06:00']];
+var S={len:null,sel:{},info:null,all:false,open:false,every:false,days:{},win:null,time:null,openInfo:null,pending:false}, checkTimer=null, checkNo=0, sending=false;
+function g(i){ return document.getElementById(i); }
+function show(el,on){ g(el).classList.toggle('hide',!on); }
+function dmy(v){ var p=String(v).split('-'); return p[2]+'.'+p[1]+'.'+p[0]; }
+function finish(text){ show('form',false); g('msg').textContent=text; show('msg',true); window.scrollTo(0,0); }
+var BAD_LINK='This link is not open any more.\nIt works for one day and only once.';
+async function call(body){
+  var r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  var d=await r.json(); if(!r.ok) throw new Error(d.error||'Error'); return d;
+}
+function mk(tag,text,cls){ var e=document.createElement(tag); if(text!=null) e.textContent=text; if(cls) e.className=cls; return e; }
+function picked(){ return Object.keys(S.sel).filter(function(k){ return S.sel[k]; }); }
+function chosenDays(){ return Object.keys(S.days).filter(function(k){ return S.days[k]; }).map(Number).sort(); }
+/* ---------- length ---------- */
+function renderLen(){
+  var i=S.info, box=g('len'); box.innerHTML='';
+  [['day','ONE DAY'],['week','ONE WEEK',!i.allow_week],['month','ONE MONTH',!i.allow_month],['year','ONE YEAR',!i.allow_year]].forEach(function(x){
+    var b=mk('button',x[1]); b.type='button'; if(x[0]===S.len) b.className='on'; if(x[2]) b.disabled=true;
+    b.onclick=function(){
+      S.len=x[0]; S.every=false; S.days={}; S.win=null; S.time=null; S.openInfo=null;
+      var max=x[0]==='week'?52:12, n=g('n'); n.innerHTML=''; for(var k=1;k<=max;k++) n.add(new Option(k,k));
+      renderAll(); changed();
+    };
+    box.appendChild(b);
+  });
+  show('n-wrap', S.len==='week'||S.len==='month'); g('n-label').textContent='How many '+(S.len==='month'?'months':'weeks');
+}
+/* ---------- one day: he chooses the time ---------- */
+function curTimes(){ var out=[]; for(var k=0;k<3;k++){ var h=g('h'+k), m=g('m'+k); out.push(h&&m&&h.value&&m.value ? h.value+':'+m.value : ''); } return out; }
+function pad2(x){ return ('0'+x).slice(-2); }
+function takenSet(k){ /* minutes not available: taken by others, or chosen in his other time boxes */
+  var t={}, b=S.busy||[]; b.forEach(function(x){ t[x]=1; });
+  curTimes().forEach(function(x,i){ if(i!==k && x) t[x]=1; });
+  return t;
+}
+function freeMins(h,t){ var r=[]; for(var m=0;m<60;m++){ if(!t[h+':'+pad2(m)]) r.push(pad2(m)); } return r; }
+function fillHour(k){ /* hour list: only hours that still have a free minute */
+  var hs=g('h'+k), t=takenSet(k), cur=hs.value; hs.innerHTML=''; hs.add(new Option('hour',''));
+  for(var x=0;x<24;x++){ var h=pad2(x); if(freeMins(h,t).length) hs.add(new Option(h,h)); }
+  hs.value=cur; if(hs.value!==cur) hs.value='';
+}
+function fillMin(k){ /* minute list: only free minutes of that hour; one left = filled in for him */
+  var h=g('h'+k).value, ms=g('m'+k), t=takenSet(k), cur=ms.value; ms.innerHTML=''; ms.add(new Option('min',''));
+  if(!h) return;
+  var f=freeMins(h,t); f.forEach(function(m){ ms.add(new Option(m,m)); });
+  ms.value=cur; if(ms.value!==cur) ms.value='';
+  if(f.length===1) ms.value=f[0];
+}
+function renderTimes(set){
+  var old=set||curTimes(), box=g('times'), n=+g('per').value; box.innerHTML='';
+  for(var k=0;k<n;k++){
+    var wrap=mk('label',n>1?'Time '+(k+1):'Time'), row=mk('div',null,'times'), cur=(old[k]||'').split(':');
+    [['h','hour'],['m','min']].forEach(function(p){
+      var s=document.createElement('select'); s.id=p[0]+k; s.setAttribute('aria-label',p[1]+' '+(k+1)); s.add(new Option(p[1],'')); row.appendChild(s);
+    });
+    wrap.appendChild(row); box.appendChild(wrap);
+    g('h'+k).value=cur[0]||''; g('m'+k).value=cur[1]||'';
+  }
+  for(var j=0;j<n;j++){ (function(k){
+    fillHour(k); if(old[k]) g('h'+k).value=(old[k].split(':')[0]||'');
+    fillMin(k); if(old[k]) { var mv=old[k].split(':')[1]; if(mv && g('m'+k).value!==mv) g('m'+k).value=mv; if(g('m'+k).value!==mv && mv) g('m'+k).value=''; }
+    g('h'+k).onchange=function(){ g('m'+k).value=''; fillMin(k); changed(); };
+    g('m'+k).onchange=changed;
+  })(j); }
+}
+/* ---------- week / month / year: days, then part of the day ---------- */
+function renderDays(){
+  var box=g('days'), oi=S.openInfo; box.innerHTML='';
+  if(!oi){ g('days-hint').textContent = 'Choose the countries and the start date first.'; show('win-wrap',false); return; }
+  var open=oi.days||[];
+  g('days-hint').textContent = oi.every_day ? 'Every day is free, or tick the days you want.' : (open.length ? 'Every day is not free. These days are free (tick the ones you want):' : 'No day is free in this period.');
+  var row=mk('div',null,'row');
+  if(oi.every_day){
+    var b=mk('button',(S.every?'✔ ':'')+'EVERY DAY'); b.type='button'; if(S.every) b.className='on';
+    b.onclick=function(){ S.every=!S.every; if(S.every) S.days={}; S.time=null; renderDays(); changed(); }; row.appendChild(b);
+    box.appendChild(row);
+  }
+  for(var d=1; d<=7; d++){
+    (function(d){
+      var isOpen=open.indexOf(d)>=0, l=mk('label',null,'check'+(isOpen?'':' off')), cb=document.createElement('input'); cb.type='checkbox';
+      cb.checked=!!S.days[d]&&isOpen; cb.disabled=!isOpen;
+      cb.onchange=function(){ S.days[d]=cb.checked; if(cb.checked) S.every=false; S.time=null; renderDays(); changed(); };
+      l.appendChild(cb); l.appendChild(document.createTextNode(DAYS[d]+(isOpen?'':' (taken)'))); box.appendChild(l);
+    })(d);
+  }
+  var ready=S.every||chosenDays().length>0; show('win-wrap',ready);
+  var wb=g('win'); wb.innerHTML='';
+  WINS.forEach(function(w){ var b=mk('button',(S.win===w[0]?'✔ ':'')+w[1]+'  '+w[2]); b.type='button'; if(S.win===w[0]) b.className='on';
+    b.onclick=function(){ S.win=w[0]; S.time=null; renderDays(); changed(); }; wb.appendChild(b); });
+}
+function renderAll(){
+  renderLen(); show('one-day', S.len==='day'); show('long', !!S.len && S.len!=='day');
+  if(S.len==='day') renderTimes(); else renderDays();
+}
+/* ---------- countries ---------- */
+function renderCountries(){
+  var q=g('ch-q').value.trim().toLowerCase(), box=g('ch-list'); box.innerHTML='';
+  COUNTRIES.forEach(function(c){
+    if(q && c[1].toLowerCase().indexOf(q)<0) return;
+    var l=document.createElement('label'), cb=document.createElement('input'); cb.type='checkbox'; cb.checked=!!S.sel[c[0]];
+    cb.onchange=function(){ S.sel[c[0]]=cb.checked; sum(); resetLong(); changed(); };
+    l.appendChild(cb); l.appendChild(document.createTextNode(c[0]+' '+c[1])); box.appendChild(l);
+  });
+  sum();
+}
+function resetLong(){ S.time=null; S.openInfo=null; S.every=false; S.days={}; S.win=null; if(S.len && S.len!=='day') renderDays(); }
+function sum(){
+  var n=picked().length, some=!S.all && n>0;
+  g('opt-all').textContent=(S.all?'✔ ':'')+'ALL COUNTRIES'; g('opt-all').className=S.all?'on':'';
+  g('opt-pick').textContent=(some?'✔ ':'')+'CHOOSE COUNTRIES'; g('opt-pick').className=(some||S.open)&&!S.all?'on':'';
+  show('ch-wrap', !S.all && S.open);
+  g('ch-sum').textContent = S.all ? 'The ad is shown in all countries.' : (n ? 'Chosen: '+n+' countr'+(n>1?'ies':'y')+(S.open?'':'. Tap CHOOSE COUNTRIES to change.') : 'Choose ALL COUNTRIES, or choose the countries you want.');
+}
+/* ---------- data and checking ---------- */
+function data(){
+  var long=S.len && S.len!=='day', days=chosenDays();
+  return { kind:g('kind').value, title:g('title').value.trim(), body:g('body').value.trim(), link:g('link').value.trim(),
+    len:S.len, n:+g('n').value||1, how: S.len==='day' ? 'times' : (S.every ? 'daily' : (days.length ? 'days' : null)),
+    weekdays:days, window:S.win, time:S.time, slots: S.len==='day' ? curTimes().slice(0,+g('per').value).filter(Boolean) : [],
+    start:g('start').value, channels:S.all ? null : picked() };
+}
+function readyToCheck(d){
+  if(!d.len || !d.start || !(S.all || picked().length)) return false;
+  return true;
+}
+function changed(){
+  g('err').textContent=''; g('avail').className=''; g('avail').innerHTML='';
+  clearTimeout(checkTimer); var no=++checkNo, d=data();
+  if(!readyToCheck(d)) return;
+  checkTimer=setTimeout(async function(){
+    try{ var r=await call({action:'check',token:token,data:d}); if(no===checkNo) showCheck(r); }catch(e){}
+  },400);
+}
+function line(a,t){ a.appendChild(mk('div',t)); }
+function showCheck(r){
+  var a=g('avail'); a.innerHTML=''; a.className='';
+  if(r.error==='link') return finish(BAD_LINK);
+  if(S.len==='day' && r.busy){ var bj=JSON.stringify(r.busy); if(bj!==S._busyJ){ S._busyJ=bj; S.busy=r.busy; renderTimes(); } }
+  if(r.open){ var first=!S.openInfo; S.openInfo=r.open; if(first || JSON.stringify(r.open)!==S._lastOpen){ S._lastOpen=JSON.stringify(r.open); renderDays(); } }
+  if(r.error){ a.className='bad'; a.textContent=r.error; return; }
+  if(S.len!=='day'){
+    if(r.pending) return;
+    if(r.none){ a.className='bad'; a.textContent='No time available in this part of the day. Choose another part of the day or other days.'; return; }
+    if(r.ok){ S.time=r.time; a.className='good'; a.textContent='✓ Your time: '+r.time+' (Estonian time)'; }
+    return;
+  }
+  if(r.pending){ if(S.busy && S.busy[0]==='*'){ a.className='bad'; a.textContent='No time available on this date. Choose another start date or other countries.'; } return; }
+  if(r.ok){ a.className='good'; a.textContent='✓ Free at the moment'; return; }
+  a.className='bad';
+  var taken=r.taken||[], whole=taken[0]==='*';
+  function option(label, fn){ var b=mk('button',label); b.type='button'; b.onclick=fn; a.appendChild(b); }
+  line(a, whole ? 'These dates are already taken.' : 'Already taken: '+taken.join(', '));
+  taken.forEach(function(t){
+    var alts=(r.alt_times||{})[t]||[]; if(!alts.length) return;
+    line(a,'Free times instead of '+t+':');
+    alts.forEach(function(x){ option(x, function(){ var times=curTimes(); times[times.indexOf(t)]=x; renderTimes(times); changed(); }); });
+  });
+  if(r.next_date){ line(a,'Or the next free start date:'); option(dmy(r.next_date), function(){ g('start').value=r.next_date; changed(); }); }
+  else if(whole) line(a,'Please choose another date or other countries.');
+}
+function kindChanged(){
+  var k=g('kind').value; show('file-wrap', k!=='text'); g('file').value='';
+  g('file').accept = k==='image' ? 'image/jpeg' : 'image/gif,image/webp,video/mp4,video/webm';
+  g('file-hint').textContent = k==='image' ? 'JPG only, wide (3:1, ideally 1200 × 400 pixels), up to 3 MB. Keep the top right corner empty.' : 'GIF, WEBP, MP4 or WEBM, up to 3 MB, 5 seconds or shorter.';
+}
+function problem(d, f){
+  if(d.kind==='text' && !d.title && !d.body) return 'Write some text for the ad.';
+  if(d.kind!=='text' && !f) return 'Choose the file.';
+  if(f && d.kind!=='text' && f.size>3*1024*1024) return 'The file is bigger than 3 MB.';
+  if(f && d.kind==='image' && f.type!=='image/jpeg') return 'The picture must be a JPG file.';
+  if(d.link && !/^https:\/\//i.test(d.link)) return 'The link must start with https://';
+  if(!S.all && !picked().length) return 'Choose ALL COUNTRIES, or choose the countries you want.';
+  if(!d.len) return 'Choose how long.';
+  if(!d.start) return 'Choose the start date.';
+  if(d.start<S.info.earliest) return 'The earliest start date is '+dmy(S.info.earliest)+'.';
+  if(d.len==='day'){
+    if(curTimes().slice(0,+g('per').value).some(function(x){return !x;})) return 'Choose the time (hour and minutes).';
+    if(new Set(d.slots).size!==d.slots.length) return 'Two times are the same.';
+  } else {
+    if(!d.how) return 'Choose every day, or tick the days you want.';
+    if(!d.window) return 'Choose the part of the day.';
+    if(!S.time) return 'There is no time for you yet. Choose another part of the day or other days.';
+  }
+  return '';
+}
+g('form').addEventListener('submit', async function(e){
+  e.preventDefault(); if(sending) return;
+  var d=data(), f=g('file').files[0], err=problem(d,f);
+  g('err').textContent=err; if(err) return;
+  var fd=new FormData(); fd.append('token',token); fd.append('data',JSON.stringify(d)); if(d.kind!=='text') fd.append('file',f);
+  sending=true; g('send').disabled=true; g('send').textContent='SENDING…';
+  try{
+    var res=await fetch(API,{method:'POST',body:fd}); var r=await res.json();
+    if(r.ok) return finish('Thank you. Your form was sent.\n\nThis does not yet mean the ad is accepted.');
+    if(r.error==='link') return finish(BAD_LINK);
+    if(r.newtime){ S.time=r.newtime; changed(); g('err').textContent=r.error; }
+    else if(r.error) g('err').textContent=r.error;
+    else { showCheck(r); g('err').textContent='Please change your choice above and send again.'; }
+  }catch(x){ g('err').textContent='Could not send. Check your connection and try again.'; }
+  sending=false; g('send').disabled=false; g('send').textContent='SEND';
+});
+['title','body','link'].forEach(function(i){ g(i).addEventListener('input',function(){ g('err').textContent=''; }); });
+g('kind').onchange=kindChanged;
+g('n').onchange=function(){ resetLong(); changed(); };
+g('start').onchange=function(){ resetLong(); changed(); };
+g('per').onchange=function(){ renderTimes(); changed(); };
+g('opt-all').onclick=function(){ S.all=!S.all; S.open=false; g('err').textContent=''; sum(); resetLong(); changed(); };
+g('opt-pick').onclick=function(){ S.all=false; S.open=!S.open; renderCountries(); resetLong(); changed(); };
+g('ch-ok').onclick=function(){ g('err').textContent=''; S.open=false; sum(); changed(); };
+g('ch-q').oninput=renderCountries;
+(async function(){
+  if(!token) return finish(BAD_LINK);
+  try{
+    var i=await call({action:'info',token:token});
+    if(!i.ok) return finish(BAD_LINK);
+    S.info=i; g('start').min=i.earliest;
+    g('start-hint').textContent='The earliest possible date is '+dmy(i.earliest)+'.';
+    g('until').textContent='This link is open until '+new Date(i.expires).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+' (your time). It can be sent once.';
+    show('msg',false); show('form',true); kindChanged(); renderAll(); sum();
+  }catch(e){ finish('Could not load the form.\nCheck your connection and open the link again.'); }
+})();
+</script>
+</body>
+</html>
