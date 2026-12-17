@@ -1,6 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /dashboard.html
-Disallow: /hexa-ad-form.html
-
-Sitemap: https://hexabla.com/sitemap.xml
